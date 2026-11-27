@@ -1,0 +1,10 @@
+Feature set,Features,Model,MAE £,R² (log)
+Size only,6,Ridge,81.716,0.563
+Size only,6,Random Forest,77.706,0.596
+Size only,6,Gradient Boosting,77.187,0.601
+Size + location,8,Ridge,70.166,0.665
+Size + location,8,Random Forest,67.703,0.665
+Size + location,8,Gradient Boosting,63.346,0.713
+All features,29,Ridge,64.152,0.711
+All features,29,Random Forest,55.121,0.778
+All features,29,Gradient Boosting,53.417,0.792

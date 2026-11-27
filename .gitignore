@@ -1,0 +1,13 @@
+# Environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local app data and test logins (never commit these)
+data/app.db
+.demo-login
+.env
+
+# The raw snapshot is downloaded from Inside Airbnb (see README), not stored in git
+data/raw/listings.csv.gz

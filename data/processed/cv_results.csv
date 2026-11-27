@@ -1,0 +1,5 @@
+Model,MAE £,MAE £ (std),RMSE £,R² (log),"R² (log, std)",Train log RMSE,Validation log RMSE,Overfitting gap
+Baseline (mean),117.298,0.735,181.91,-0.0,0.0,0.705,0.705,0.0
+Ridge,64.152,1.196,143.047,0.711,0.004,0.378,0.379,0.001
+Random Forest,55.121,0.92,101.686,0.778,0.003,0.124,0.333,0.209
+Gradient Boosting,53.417,0.799,97.519,0.792,0.003,0.237,0.321,0.084

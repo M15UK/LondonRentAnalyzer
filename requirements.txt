@@ -1,0 +1,17 @@
+# Data and modelling (scikit-learn must match the version the model was trained with)
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+
+# Web application
+fastapi==0.165.0
+uvicorn==0.54.0
+pyjwt==2.15.1
+
+# Notebooks and testing
+jupyter==1.1.1
+nbconvert==7.17.2
+pytest==9.2.0
+httpx2==2.16.2

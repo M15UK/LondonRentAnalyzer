@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyse a listing | London Rental Market Analyzer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>London Rental Market Analyzer</h1>
+    <div><span class="who" id="who"></span> <button class="secondary" onclick="logout()">Log out</button></div>
+  </header>
+  <main>
+    <form id="listing-form" class="card" novalidate>
+      <h2>Tell us about your listing</h2>
+
+      <fieldset>
+        <legend>Location</legend>
+        <div class="grid">
+          <label>Borough <select name="borough" required></select></label>
+          <label>Latitude (optional) <input name="latitude" type="number" step="0.0001" min="51.2" max="51.8"></label>
+          <label>Longitude (optional) <input name="longitude" type="number" step="0.0001" min="-0.6" max="0.4"></label>
+        </div>
+        <p class="hint">Without coordinates, the typical location of listings in the borough is used.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Property</legend>
+        <div class="grid">
+          <label>Room type <select name="room_type" required></select></label>
+          <label>Property type <select name="property_group" required></select></label>
+          <label>Guests <input name="accommodates" type="number" min="1" max="16" value="2" required></label>
+          <label>Bedrooms <input name="bedrooms" type="number" min="0" max="10" value="1" required></label>
+          <label>Beds <input name="beds" type="number" min="0" max="20" value="1" required></label>
+          <label>Bathrooms <input name="bathrooms" type="number" min="0" max="10" step="0.5" value="1" required></label>
+          <label class="check"><input name="bath_shared" type="checkbox"> Bathroom is shared</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Amenities</legend>
+        <div class="grid" id="amenities"></div>
+        <br>
+        <label style="max-width: 220px;">Total amenities listed <input name="amenities_count" type="number" min="0" max="150" value="30" required></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Bookings and reviews</legend>
+        <div class="grid">
+          <label>Minimum nights <input name="minimum_nights" type="number" min="1" max="365" value="2" required></label>
+          <label>Days available next year <input name="availability_365" type="number" min="0" max="365" value="200" required></label>
+          <label>Number of reviews <input name="number_of_reviews" type="number" min="0" max="5000" value="20" required></label>
+          <label>Overall rating (0 to 5) <input name="review_scores_rating" type="number" min="0" max="5" step="0.01" value="4.8"></label>
+          <label>Location rating (0 to 5) <input name="review_scores_location" type="number" min="0" max="5" step="0.01" value="4.8"></label>
+          <label>Value rating (0 to 5) <input name="review_scores_value" type="number" min="0" max="5" step="0.01" value="4.7"></label>
+          <label>Listings you manage <input name="calculated_host_listings_count" type="number" min="1" max="1000" value="1" required></label>
+          <label class="check"><input name="host_is_superhost" type="checkbox"> I am a Superhost</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your price</legend>
+        <label style="max-width: 220px;">Current price per night (£) <input name="current_price" type="number" min="1" max="20000" step="1" value="150" required></label>
+      </fieldset>
+
+      <p class="error" id="error" role="alert" aria-live="polite"></p>
+      <button type="submit" id="submit">Analyse my price</button>
+    </form>
+
+    <section class="card">
+      <h2>Your recent analyses</h2>
+      <div id="history"><p class="hint">Loading...</p></div>
+    </section>
+  </main>
+
+  <script src="/static/api.js"></script>
+  <script>
+    const user = requireLogin();
+    document.getElementById("who").textContent = user ? `Logged in as ${user}` : "";
+    const form = document.getElementById("listing-form");
+    const errorBox = document.getElementById("error");
+    const NUMBER_FIELDS = ["accommodates", "bedrooms", "beds", "bathrooms", "amenities_count",
+      "minimum_nights", "availability_365", "number_of_reviews", "calculated_host_listings_count",
+      "current_price"];
+    const OPTIONAL_NUMBERS = ["latitude", "longitude", "review_scores_rating",
+      "review_scores_location", "review_scores_value"];
+
+    function fillSelect(name, values, preferred) {
+      const select = form.elements[name];
+      select.innerHTML = values.map((v) => `<option>${escapeHtml(v)}</option>`).join("");
+      if (preferred && values.includes(preferred)) select.value = preferred;
+    }
+
+    async function loadOptions() {
+      const options = await api("/api/options");
+      fillSelect("borough", options.boroughs, "Wandsworth");
+      fillSelect("room_type", options.room_types, "Entire home/apt");
+      fillSelect("property_group", options.property_groups, "Entire rental unit");
+      document.getElementById("amenities").innerHTML = options.amenities.map((a) =>
+        `<label class="check"><input type="checkbox" name="amenity" value="${escapeHtml(a.key)}"> ${escapeHtml(a.label)}</label>`
+      ).join("");
+    }
+
+    function readForm() {
+      const data = {
+        borough: form.borough.value,
+        room_type: form.room_type.value,
+        property_group: form.property_group.value,
+        bath_shared: form.bath_shared.checked,
+        host_is_superhost: form.host_is_superhost.checked,
+        amenities: [...form.querySelectorAll("input[name=amenity]:checked")].map((i) => i.value),
+      };
+      for (const name of NUMBER_FIELDS) data[name] = Number(form.elements[name].value);
+      for (const name of OPTIONAL_NUMBERS) {
+        const raw = form.elements[name].value.trim();
+        data[name] = raw === "" ? null : Number(raw);
+      }
+      if (data.number_of_reviews === 0) {
+        data.review_scores_rating = data.review_scores_location = data.review_scores_value = null;
+      }
+      return data;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.textContent = "";
+      if (!form.checkValidity()) {
+        errorBox.textContent = "Please check the highlighted fields are within range.";
+        form.reportValidity();
+        return;
+      }
+      const button = document.getElementById("submit");
+      button.disabled = true;
+      button.textContent = "Analysing...";
+      try {
+        const result = await api("/api/analyses", { method: "POST", body: JSON.stringify(readForm()) });
+        window.location.href = `/result?id=${result.id}`;
+      } catch (error) {
+        errorBox.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Analyse my price";
+      }
+    });
+
+    async function loadHistory() {
+      const box = document.getElementById("history");
+      try {
+        const items = await api("/api/analyses");
+        if (items.length === 0) {
+          box.innerHTML = '<p class="hint">No analyses yet.</p>';
+          return;
+        }
+        box.innerHTML = `<table><thead><tr><th>Date</th><th>Borough</th><th>Your price</th>
+          <th>Estimate</th><th>Verdict</th></tr></thead><tbody>${items.map((a) => `
+          <tr><td><a href="/result?id=${a.id}">${escapeHtml(a.created_at.slice(0, 16).replace("T", " "))}</a></td>
+          <td>${escapeHtml(a.input.borough)}</td><td>${pounds(a.current_price)}</td>
+          <td>${pounds(a.predicted_price)}</td><td>${escapeHtml(a.verdict)}</td></tr>`).join("")}
+          </tbody></table>`;
+      } catch (error) {
+        box.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    if (user) {
+      loadOptions().catch((error) => { errorBox.textContent = error.message; });
+      loadHistory();
+    }
+  </script>
+</body>
+</html>

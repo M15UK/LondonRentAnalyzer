@@ -1,0 +1,11 @@
+Step,Rows,Rows removed,Columns,Reason
+0. Raw snapshot,91954,0,90,"Inside Airbnb London, 17 September 2026"
+1. Drop empty columns,91954,0,75,15 columns with no values
+2. Keep relevant attributes,91954,0,21,"54 irrelevant, personal or leaking columns removed"
+3. Remove listings with no price,59905,32049,21,Target missing; mostly inactive listings
+4. Remove hotel rooms,59771,134,21,Outside the property manager scenario
+5. Remove duplicates,59092,679,21,Identical units from the same host
+6. Fix inconsistent formats,59092,0,32,Parsed text fields into numbers and flags
+7. Remove extreme values,57946,1146,32,"Prices outside 1st to 99th percentile, stays over a year"
+8. Handle missing values,57863,83,33,"Beds filled, bathrooms dropped, review gaps flagged"
+9. Final features,57863,0,33,"Distance and log price added, identifiers removed"

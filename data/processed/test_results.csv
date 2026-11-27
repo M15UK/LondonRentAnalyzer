@@ -1,0 +1,4 @@
+Model,MAE £,RMSE £,R² (£),R² (log),Median error %
+Ridge,63.893,112.746,0.576,0.703,22.054
+Random Forest,55.281,101.042,0.66,0.774,18.856
+Gradient Boosting,53.487,96.993,0.686,0.786,17.966

@@ -1,0 +1,206 @@
+{
+  "snapshot_date": "2026-09-17",
+  "source": "Inside Airbnb London (CC BY 4.0)",
+  "boroughs": {
+    "Barking and Dagenham": {
+      "latitude": 51.54075,
+      "longitude": 0.12421,
+      "median_price": 111.34,
+      "listings": 490
+    },
+    "Barnet": {
+      "latitude": 51.5937,
+      "longitude": -0.20281,
+      "median_price": 131.71,
+      "listings": 1653
+    },
+    "Bexley": {
+      "latitude": 51.47,
+      "longitude": 0.13805,
+      "median_price": 100.0,
+      "listings": 471
+    },
+    "Brent": {
+      "latitude": 51.54968,
+      "longitude": -0.24113,
+      "median_price": 149.0,
+      "listings": 1998
+    },
+    "Bromley": {
+      "latitude": 51.40593,
+      "longitude": 0.01656,
+      "median_price": 127.47,
+      "listings": 656
+    },
+    "Camden": {
+      "latitude": 51.53408,
+      "longitude": -0.13732,
+      "median_price": 209.36,
+      "listings": 4146
+    },
+    "City of London": {
+      "latitude": 51.51409,
+      "longitude": -0.09055,
+      "median_price": 273.75,
+      "listings": 461
+    },
+    "Croydon": {
+      "latitude": 51.38177,
+      "longitude": -0.09602,
+      "median_price": 101.5,
+      "listings": 1168
+    },
+    "Ealing": {
+      "latitude": 51.5129,
+      "longitude": -0.29569,
+      "median_price": 113.5,
+      "listings": 1560
+    },
+    "Enfield": {
+      "latitude": 51.63764,
+      "longitude": -0.08111,
+      "median_price": 120.98,
+      "listings": 672
+    },
+    "Greenwich": {
+      "latitude": 51.48522,
+      "longitude": 0.04938,
+      "median_price": 142.71,
+      "listings": 1218
+    },
+    "Hackney": {
+      "latitude": 51.54531,
+      "longitude": -0.07228,
+      "median_price": 164.9,
+      "listings": 2787
+    },
+    "Hammersmith and Fulham": {
+      "latitude": 51.48976,
+      "longitude": -0.21271,
+      "median_price": 185.0,
+      "listings": 2622
+    },
+    "Haringey": {
+      "latitude": 51.58765,
+      "longitude": -0.09971,
+      "median_price": 133.05,
+      "listings": 1392
+    },
+    "Harrow": {
+      "latitude": 51.58825,
+      "longitude": -0.34015,
+      "median_price": 110.6,
+      "listings": 515
+    },
+    "Havering": {
+      "latitude": 51.57135,
+      "longitude": 0.19248,
+      "median_price": 115.0,
+      "listings": 388
+    },
+    "Hillingdon": {
+      "latitude": 51.52254,
+      "longitude": -0.44766,
+      "median_price": 99.03,
+      "listings": 726
+    },
+    "Hounslow": {
+      "latitude": 51.48062,
+      "longitude": -0.33143,
+      "median_price": 134.87,
+      "listings": 935
+    },
+    "Islington": {
+      "latitude": 51.54101,
+      "longitude": -0.10913,
+      "median_price": 182.0,
+      "listings": 2458
+    },
+    "Kensington and Chelsea": {
+      "latitude": 51.49551,
+      "longitude": -0.19071,
+      "median_price": 270.0,
+      "listings": 4393
+    },
+    "Kingston upon Thames": {
+      "latitude": 51.40499,
+      "longitude": -0.29167,
+      "median_price": 121.5,
+      "listings": 455
+    },
+    "Lambeth": {
+      "latitude": 51.46857,
+      "longitude": -0.11856,
+      "median_price": 154.29,
+      "listings": 2756
+    },
+    "Lewisham": {
+      "latitude": 51.45681,
+      "longitude": -0.03152,
+      "median_price": 123.67,
+      "listings": 1435
+    },
+    "Merton": {
+      "latitude": 51.41567,
+      "longitude": -0.1977,
+      "median_price": 157.95,
+      "listings": 980
+    },
+    "Newham": {
+      "latitude": 51.52497,
+      "longitude": 0.02013,
+      "median_price": 163.0,
+      "listings": 1605
+    },
+    "Redbridge": {
+      "latitude": 51.57348,
+      "longitude": 0.06982,
+      "median_price": 101.0,
+      "listings": 734
+    },
+    "Richmond upon Thames": {
+      "latitude": 51.45843,
+      "longitude": -0.30059,
+      "median_price": 167.75,
+      "listings": 749
+    },
+    "Southwark": {
+      "latitude": 51.49251,
+      "longitude": -0.08204,
+      "median_price": 157.67,
+      "listings": 2985
+    },
+    "Sutton": {
+      "latitude": 51.36596,
+      "longitude": -0.1899,
+      "median_price": 88.33,
+      "listings": 373
+    },
+    "Tower Hamlets": {
+      "latitude": 51.51658,
+      "longitude": -0.04994,
+      "median_price": 161.75,
+      "listings": 3796
+    },
+    "Waltham Forest": {
+      "latitude": 51.57666,
+      "longitude": -0.01091,
+      "median_price": 120.41,
+      "listings": 1108
+    },
+    "Wandsworth": {
+      "latitude": 51.46049,
+      "longitude": -0.17038,
+      "median_price": 185.09,
+      "listings": 2651
+    },
+    "Westminster": {
+      "latitude": 51.51504,
+      "longitude": -0.16154,
+      "median_price": 277.0,
+      "listings": 7527
+    }
+  },
+  "cheap_price_limit": 89.0,
+  "expensive_price_limit": 310.9
+}

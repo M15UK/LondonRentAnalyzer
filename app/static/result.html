@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your result | London Rental Market Analyzer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>London Rental Market Analyzer</h1>
+    <div><a href="/analyse">New analysis</a> &nbsp; <button class="secondary" onclick="logout()">Log out</button></div>
+  </header>
+  <main>
+    <section class="card" id="result" aria-live="polite"><p class="hint">Loading your result...</p></section>
+    <section class="card" id="market" hidden></section>
+    <section class="card">
+      <h2>About this estimate</h2>
+      <p class="hint" id="about">
+        The estimate comes from a machine learning model trained on public Inside Airbnb data for London.
+        It is a guide based on similar listings, not a guarantee, and it does not know about things like
+        the condition of your property or local events. Please use it alongside your own judgement.
+      </p>
+    </section>
+  </main>
+
+  <script src="/static/api.js"></script>
+  <script>
+    const VERDICT_CLASS = { "Under priced": "under", "Fairly priced": "fair", "Over priced": "over" };
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+    function rangeBar(a) {
+      // Scale the bar so the fair range and the user's price are both visible
+      const low = Math.min(a.fair_low, a.current_price) * 0.85;
+      const high = Math.max(a.fair_high, a.current_price) * 1.15;
+      const pos = (v) => ((v - low) / (high - low)) * 100;
+      return `<div class="range" role="img"
+          aria-label="Fair range ${pounds(a.fair_low)} to ${pounds(a.fair_high)}, your price ${pounds(a.current_price)}">
+        <div class="track"></div>
+        <div class="fair" style="left:${pos(a.fair_low)}%; width:${pos(a.fair_high) - pos(a.fair_low)}%"></div>
+        <div class="marker" style="left:${pos(a.current_price)}%"><span>You: ${pounds(a.current_price)}</span></div>
+      </div>
+      <p class="hint">Shaded area: fair range for similar listings (${pounds(a.fair_low)} to ${pounds(a.fair_high)}).</p>`;
+    }
+
+    function renderResult(a) {
+      const sign = a.difference_pct > 0 ? "+" : "";
+      const warnings = a.warnings.length ? `<div class="warnings"><strong>Please note</strong>
+        <ul>${a.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul></div>` : "";
+      document.getElementById("result").innerHTML = `
+        <p class="hint">${escapeHtml(a.input.borough)} · ${escapeHtml(a.input.room_type)} ·
+          ${plural(a.input.accommodates, "guest")} · ${plural(a.input.bedrooms, "bedroom")}</p>
+        <p class="verdict ${VERDICT_CLASS[a.verdict] || ""}">${escapeHtml(a.verdict)}</p>
+        <p>${escapeHtml(a.message)}</p>
+        <div class="figures">
+          <div class="figure"><div class="value">${pounds(a.current_price)}</div><div class="label">Your price per night</div></div>
+          <div class="figure"><div class="value">${pounds(a.predicted_price)}</div><div class="label">Market estimate</div></div>
+          <div class="figure"><div class="value">${sign}${a.difference_pct}%</div><div class="label">Difference from estimate</div></div>
+        </div>
+        ${rangeBar(a)}
+        ${warnings}
+        <p class="hint">Model: ${escapeHtml(a.model_version)} · Analysed ${escapeHtml(a.created_at.replace("T", " "))}</p>`;
+    }
+
+    async function renderMarket(borough) {
+      const m = await api(`/api/market/${encodeURIComponent(borough)}`);
+      const box = document.getElementById("market");
+      const history = m.history.length > 1 ? `<table><thead><tr><th>Snapshot</th><th>Median price</th>
+        <th>Listings</th></tr></thead><tbody>${m.history.map((h) => `<tr><td>${escapeHtml(h.snapshot_date)}</td>
+        <td>${pounds(h.median_price)}</td><td>${h.listings}</td></tr>`).join("")}</tbody></table>` : "";
+      box.innerHTML = `<h2>The market in ${escapeHtml(m.borough)}</h2>
+        <p>The median listing in ${escapeHtml(m.borough)} costs <strong>${pounds(m.median_price)}</strong> a night,
+        based on ${m.listings.toLocaleString()} listings in the ${escapeHtml(m.snapshot_date)} snapshot.</p>${history}`;
+      box.hidden = false;
+    }
+
+    async function load() {
+      if (!requireLogin()) return;
+      const id = new URLSearchParams(window.location.search).get("id");
+      const box = document.getElementById("result");
+      if (!id || !/^\d+$/.test(id)) {
+        box.innerHTML = '<p class="error">No analysis selected. <a href="/analyse">Start a new one</a>.</p>';
+        return;
+      }
+      try {
+        const analysis = await api(`/api/analyses/${id}`);
+        renderResult(analysis);
+        renderMarket(analysis.input.borough).catch(() => {});
+      } catch (error) {
+        box.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
