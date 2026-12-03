@@ -11,3 +11,11 @@ data/app.db
 
 # The raw snapshot is downloaded from Inside Airbnb (see README), not stored in git
 data/raw/listings.csv.gz
+
+# Mac folder settings
+.DS_Store
+
+# The report stays private until it has been marked
+reports/report.md
+reports/report.html
+reports/*.pdf
