@@ -65,6 +65,11 @@ def test_health_and_pages(client):
         assert client.get(page).status_code == 200
 
 
+def test_browsers_always_check_pages_and_files_for_updates(client):
+    for path in ["/analyse", "/static/styles.css", "/static/map.js"]:
+        assert client.get(path).headers["cache-control"] == "no-cache"
+
+
 def test_analysis_requires_login(client):
     assert client.post("/api/analyses", json=LISTING).status_code == 401
     bad_token = {"Authorization": "Bearer not-a-real-token"}
@@ -123,6 +128,13 @@ def test_invalid_listings_are_rejected(client, change):
     headers = login(client)
     response = client.post("/api/analyses", json={**LISTING, **change}, headers=headers)
     assert response.status_code == 422
+
+
+def test_exact_locations_are_rounded_to_about_100_metres(client):
+    headers = login(client)
+    exact = {**LISTING, "latitude": 51.537491, "longitude": -0.14198}
+    saved = client.post("/api/analyses", json=exact, headers=headers).json()["input"]
+    assert (saved["latitude"], saved["longitude"]) == (51.537, -0.142)
 
 
 def test_a_much_lower_price_is_under_priced(client, model):

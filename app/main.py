@@ -48,6 +48,14 @@ def create_app(settings=None, model=None):
     app = FastAPI(title="London Rental Market Analyzer", version=model.card["version"])
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+    @app.middleware("http")
+    async def check_for_updates(request, call_next):
+        response = await call_next(request)
+        if not request.url.path.startswith("/api/"):
+            # Without this, browsers reuse old copies of pages and styles for hours after an update
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     def current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
         payload = decode_token(credentials.credentials, settings.secret_key) if credentials else None
         if payload is None:

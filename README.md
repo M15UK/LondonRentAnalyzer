@@ -58,7 +58,7 @@ You need Python 3.12.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt     # installs the exact versions used
 uvicorn app.main:create_app --factory --port 8790    # then open http://localhost:8790
-pytest                              # runs the 44 tests
+pytest                              # runs the 46 tests
 python scripts/update_market.py     # the daily market tracker, for example from cron
 ```
 

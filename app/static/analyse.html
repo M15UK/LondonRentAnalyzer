@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Analyse a listing | London Rental Market Analyzer</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+        integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/styles.css?v=2">
 </head>
 <body>
   <header>
@@ -17,12 +19,23 @@
 
       <fieldset>
         <legend>Location</legend>
+        <div class="postcode-row">
+          <label>Postcode <input name="postcode" id="postcode" autocomplete="postal-code" placeholder="For example SW18 1DE"></label>
+          <button type="button" class="secondary" id="find-postcode">Find</button>
+        </div>
+        <div id="map" class="map" role="application" aria-label="Map of London. Tap to place your listing."></div>
+        <p class="hint" id="map-status">Search a postcode or tap the map to place your listing. Postcodes are looked up with postcodes.io, a free UK postcode service.</p>
         <div class="grid">
           <label>Borough <select name="borough" required></select></label>
-          <label>Latitude (optional) <input name="latitude" type="number" step="0.0001" min="51.2" max="51.8"></label>
-          <label>Longitude (optional) <input name="longitude" type="number" step="0.0001" min="-0.6" max="0.4"></label>
         </div>
-        <p class="hint">Without coordinates, the typical location of listings in the borough is used.</p>
+        <details id="coordinates">
+          <summary>Enter coordinates instead</summary>
+          <div class="grid">
+            <label>Latitude <input name="latitude" type="number" step="0.0001" min="51.2" max="51.8"></label>
+            <label>Longitude <input name="longitude" type="number" step="0.0001" min="-0.6" max="0.4"></label>
+          </div>
+        </details>
+        <p class="hint">Without a location, the typical location of listings in the borough is used.</p>
       </fieldset>
 
       <fieldset>
@@ -74,7 +87,10 @@
     </section>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+          integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
   <script src="/static/api.js"></script>
+  <script src="/static/map.js"></script>
   <script>
     const user = requireLogin();
     document.getElementById("who").textContent = user ? `Logged in as ${user}` : "";
@@ -100,6 +116,7 @@
       document.getElementById("amenities").innerHTML = options.amenities.map((a) =>
         `<label class="check"><input type="checkbox" name="amenity" value="${escapeHtml(a.key)}"> ${escapeHtml(a.label)}</label>`
       ).join("");
+      return options;
     }
 
     function readForm() {
@@ -164,7 +181,9 @@
     }
 
     if (user) {
-      loadOptions().catch((error) => { errorBox.textContent = error.message; });
+      loadOptions()
+        .then((options) => setupLocationPicker(form, options.boroughs))
+        .catch((error) => { errorBox.textContent = error.message; });
       loadHistory();
     }
   </script>

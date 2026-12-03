@@ -8,6 +8,7 @@ from rent_analyzer.features import AMENITY_RULES
 
 AmenityName = Literal[tuple(AMENITY_RULES)]
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.]{3,30}$")
+LOCATION_DECIMALS = 3
 
 
 class Credentials(BaseModel):
@@ -51,6 +52,12 @@ class ListingRequest(BaseModel):
     latitude: Optional[float] = Field(default=None, ge=51.2, le=51.8)
     longitude: Optional[float] = Field(default=None, ge=-0.6, le=0.4)
     current_price: float = Field(gt=0, le=20000, description="Your nightly price in £")
+
+    @field_validator("latitude", "longitude")
+    @classmethod
+    def round_location(cls, value):
+        # About 100 m: Inside Airbnb already blurs listings by up to 150 m, so more detail adds nothing
+        return None if value is None else round(value, LOCATION_DECIMALS)
 
     @model_validator(mode="after")
     def consistent_details(self):
