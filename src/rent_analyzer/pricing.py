@@ -41,18 +41,20 @@ def judge_price(current_price, predicted_price, room_type, band):
     fair_high = predicted_price * band.upper_factor
     difference_pct = (current_price - predicted_price) / predicted_price * 100
 
-    if current_price < fair_low:
+    # Judge against the whole pounds the user sees, so the verdict never contradicts the message
+    shown_low, shown_high = round(fair_low), round(fair_high)
+    if current_price < shown_low:
         verdict = UNDER
         message = (f"Your price is below the fair range. Similar listings suggest you could "
-                   f"charge between £{fair_low:.0f} and £{fair_high:.0f} a night.")
-    elif current_price > fair_high:
+                   f"charge between £{shown_low} and £{shown_high} a night.")
+    elif current_price > shown_high:
         verdict = OVER
         message = (f"Your price is above the fair range. Similar listings sit between "
-                   f"£{fair_low:.0f} and £{fair_high:.0f} a night, so you may get fewer bookings.")
+                   f"£{shown_low} and £{shown_high} a night, so you may get fewer bookings.")
     else:
         verdict = FAIR
-        message = (f"Your price is within the fair range of £{fair_low:.0f} to "
-                   f"£{fair_high:.0f} a night for similar listings.")
+        message = (f"Your price is within the fair range of £{shown_low} to "
+                   f"£{shown_high} a night for similar listings.")
 
     return PriceVerdict(
         verdict=verdict,

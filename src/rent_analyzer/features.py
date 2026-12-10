@@ -39,11 +39,14 @@ def _is_missing(value):
 
 
 def parse_price(text):
-    """Turn a price like '$1,234.00' into 1234.0. Returns None when missing."""
+    """Turn a price like '$1,234.00' into 1234.0. Returns None when missing or unreadable."""
     if _is_missing(text):
         return None
-    cleaned = str(text).replace("$", "").replace(",", "").strip()
-    return float(cleaned) if cleaned else None
+    cleaned = str(text).replace("$", "").replace("£", "").replace(",", "").strip()
+    try:
+        return float(cleaned) if cleaned else None
+    except ValueError:
+        return None
 
 
 def parse_bathrooms(text):

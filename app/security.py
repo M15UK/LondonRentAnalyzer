@@ -3,7 +3,7 @@ import hashlib
 import hmac
 import secrets
 import time
-from collections import defaultdict, deque
+from collections import deque
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -45,20 +45,25 @@ class LoginLimiter:
         self.max_failures = max_failures
         self.window = window_seconds
         self.clock = clock
-        self.failures = defaultdict(deque)
+        self.failures = {}
 
     def _recent(self, username):
-        attempts = self.failures[username]
+        # .get keeps names that never failed out of memory
+        attempts = self.failures.get(username, deque())
         cutoff = self.clock() - self.window
         while attempts and attempts[0] < cutoff:
             attempts.popleft()
+        if not attempts:
+            self.failures.pop(username, None)
         return attempts
 
     def is_blocked(self, username):
         return len(self._recent(username)) >= self.max_failures
 
     def record_failure(self, username):
-        self._recent(username).append(self.clock())
+        attempts = self._recent(username)
+        attempts.append(self.clock())
+        self.failures[username] = attempts
 
     def reset(self, username):
         self.failures.pop(username, None)

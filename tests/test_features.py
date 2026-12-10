@@ -14,6 +14,8 @@ from rent_analyzer.features import (
     ("$1,234.00", 1234.0),
     (None, None),
     (float("nan"), None),
+    ("£100", 100.0),
+    ("abc", None),
 ])
 def test_parse_price(text, expected):
     assert parse_price(text) == expected

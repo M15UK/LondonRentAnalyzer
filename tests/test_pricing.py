@@ -11,10 +11,17 @@ BAND = BandSettings(lower_factor=0.825, upper_factor=1.179, min_price=37, max_pr
     (124, FAIR),    # just inside the lower edge
     (150, FAIR),    # equal to the prediction
     (176, FAIR),    # just inside the upper edge (150 x 1.179 = 176.85)
-    (177, OVER),    # above the upper edge
+    (177, FAIR),    # the range is shown as £124 to £177, so £177 is still fair
+    (178, OVER),    # above the upper edge
 ])
 def test_fair_band_edges(current, expected):
     assert judge_price(current, 150, "Entire home/apt", BAND).verdict == expected
+
+
+def test_verdict_matches_the_range_shown_to_the_user():
+    result = judge_price(102, 124.01, "Entire home/apt", BAND)
+    assert result.verdict == FAIR
+    assert "£102 to £146" in result.message
 
 
 def test_suggested_range_and_difference():

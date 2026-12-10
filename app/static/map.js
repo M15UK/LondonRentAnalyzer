@@ -74,6 +74,7 @@ function setupLocationPicker(form, boroughs) {
 
   async function choosePoint(lat, lon) {
     if (!limits.contains([lat, lon])) {
+      removePin(); // a pin dragged out of London must not leave the old coordinates behind
       status.textContent = "Please choose a point inside London.";
       return;
     }

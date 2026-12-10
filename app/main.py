@@ -9,11 +9,12 @@ Request flow for an analysis:
            -> result saved to SQLite and returned -> results page
 """
 import logging
+import secrets
 import sqlite3
 import sys
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
@@ -36,6 +37,15 @@ from app.security import (  # noqa: E402
 log = logging.getLogger("rent_analyzer")
 STATIC = APP_DIR / "static"
 PAGES = {"/login": "login.html", "/analyse": "analyse.html", "/result": "result.html"}
+# Only our own pages get this policy; FastAPI's /docs page loads its own scripts from a CDN
+PAGE_SECURITY_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+    "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+    "img-src 'self' data: https:; "
+    "connect-src 'self' https://api.postcodes.io; "
+    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+)
 
 
 def create_app(settings=None, model=None):
@@ -43,6 +53,7 @@ def create_app(settings=None, model=None):
     db = Database(settings.database_path)
     model = model or PriceModel(settings.model_dir)
     limiter = LoginLimiter(settings.max_login_failures, settings.lockout_seconds)
+    dummy_login = hash_password(secrets.token_hex(16))
     bearer = HTTPBearer(auto_error=False)
 
     app = FastAPI(title="London Rental Market Analyzer", version=model.card["version"])
@@ -51,9 +62,13 @@ def create_app(settings=None, model=None):
     @app.middleware("http")
     async def check_for_updates(request, call_next):
         response = await call_next(request)
-        if not request.url.path.startswith("/api/"):
+        path = request.url.path
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if not path.startswith("/api/"):
             # Without this, browsers reuse old copies of pages and styles for hours after an update
             response.headers["Cache-Control"] = "no-cache"
+        if path in PAGES:
+            response.headers["Content-Security-Policy"] = PAGE_SECURITY_POLICY
         return response
 
     def current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
@@ -75,6 +90,8 @@ def create_app(settings=None, model=None):
     # Authentication
     @app.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
     def register(body: Credentials):
+        if db.find_user(body.username):
+            raise HTTPException(status.HTTP_409_CONFLICT, "That username is already taken")
         password_hash, salt = hash_password(body.password)
         try:
             db.create_user(body.username, password_hash, salt)
@@ -83,15 +100,20 @@ def create_app(settings=None, model=None):
         return {"username": body.username}
 
     @app.post("/api/auth/login", response_model=Token)
-    def login(body: Credentials):
-        if limiter.is_blocked(body.username):
+    def login(body: Credentials, request: Request):
+        # Count failures per device and username, so a stranger cannot lock the real owner out
+        device = request.client.host if request.client else "unknown"
+        attempt_key = f"{device}|{body.username.lower()}"
+        if limiter.is_blocked(attempt_key):
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                                 "Too many failed attempts. Try again in 15 minutes.")
         user = db.find_user(body.username)
-        if user is None or not verify_password(body.password, user["password_hash"], user["salt"]):
-            limiter.record_failure(body.username)
+        # Always check a hash, so unknown usernames are not answered noticeably faster
+        stored = (user["password_hash"], user["salt"]) if user else dummy_login
+        if not verify_password(body.password, *stored) or user is None:
+            limiter.record_failure(attempt_key)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong username or password")
-        limiter.reset(body.username)
+        limiter.reset(attempt_key)
         token = create_token(user["id"], user["username"], settings.secret_key,
                              settings.token_minutes)
         return Token(access_token=token, expires_in_minutes=settings.token_minutes)

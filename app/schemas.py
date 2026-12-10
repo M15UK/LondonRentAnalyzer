@@ -18,7 +18,8 @@ class Credentials(BaseModel):
     @field_validator("username")
     @classmethod
     def username_characters(cls, value):
-        if not USERNAME_PATTERN.match(value):
+        # fullmatch, because "$" in match() also accepts a hidden newline at the end
+        if not USERNAME_PATTERN.fullmatch(value):
             raise ValueError("Use 3 to 30 letters, numbers, dots or underscores")
         return value
 
