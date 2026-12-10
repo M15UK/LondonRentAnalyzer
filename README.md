@@ -12,6 +12,7 @@ over the market, and how sure it is. I built it as university coursework, using 
 ## What it does
 
 * **Price check:** compares your nightly price with a fair range for similar listings.
+  * Find your listing by typing a postcode or tapping a map
   * One of three results: under priced, fairly priced or over priced
   * Shows the market estimate, the fair range and how far your price is from it
   * Warns you when the estimate is less reliable, for example for shared rooms
@@ -44,11 +45,12 @@ night on average, and its typical error was 18%.
    estimate counts as fair, because that is the middle half of the model's own errors.
 
 Passwords are never stored as plain text, every request is checked before it reaches the model,
-and five wrong passwords lock an account for 15 minutes.
+and five wrong passwords from the same device lock that account for 15 minutes. The pages also use
+a strict security policy and were checked for colour contrast, labels and screen reader support.
 
 ## Built with
 
-Python · pandas · `scikit-learn` · FastAPI · SQLite · HTML and JavaScript · pytest · GitHub Actions
+Python · pandas · `scikit-learn` · FastAPI · SQLite · HTML and JavaScript · Leaflet and OpenStreetMap · pytest · GitHub Actions
 
 ## Run it on your computer
 
@@ -58,7 +60,7 @@ You need Python 3.12.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt     # installs the exact versions used
 uvicorn app.main:create_app --factory --port 8790    # then open http://localhost:8790
-pytest                              # runs the 46 tests
+pytest                              # runs the 61 tests
 python scripts/update_market.py     # the daily market tracker, for example from cron
 ```
 
@@ -86,10 +88,13 @@ Then run the two notebooks in the `notebooks` folder in order.
 * Only 80 shared rooms were left after cleaning, so their estimates are the least reliable.
 * Accuracy varies by area, from a typical error of 15.4% in Kingston upon Thames to 23.5% in Merton.
 * It is a guide based on similar listings, not financial advice.
+* The map and the postcode search need an internet connection.
 
 ## Credits
 
 * [Inside Airbnb](https://insideairbnb.com) (CC BY 4.0 license) for the London listings data.
+* [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) and [Leaflet](https://leafletjs.com) (BSD 2 clause license) for the map.
+* [postcodes.io](https://postcodes.io) for the free postcode lookup.
 * Not connected to Airbnb.
 
 ## License

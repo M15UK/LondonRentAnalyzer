@@ -19,3 +19,6 @@ data/raw/listings.csv.gz
 reports/report.md
 reports/report.html
 reports/*.pdf
+
+# Test coverage data
+.coverage

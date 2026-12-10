@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.model_service import PriceModel
+from app.security import LoginLimiter
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
 
@@ -92,6 +93,42 @@ def test_wrong_password_is_rejected_then_locked_out(client):
         assert wrong.status_code == 401
     locked = client.post("/api/auth/login", json={"username": "manager1", "password": "correct horse"})
     assert locked.status_code == 429
+
+
+def test_lockout_from_one_device_does_not_block_another(client):
+    login(client)
+    for _ in range(5):
+        client.post("/api/auth/login", json={"username": "manager1", "password": "wrong pass"})
+    owner = TestClient(client.app, client=("203.0.113.9", 50000))
+    response = owner.post("/api/auth/login", json={"username": "manager1", "password": "correct horse"})
+    assert response.status_code == 200
+
+
+def test_username_with_hidden_newline_is_rejected(client):
+    response = client.post("/api/auth/register",
+                           json={"username": "alice\n", "password": "correct horse"})
+    assert response.status_code == 422
+
+
+def test_usernames_ignore_capital_letters(client):
+    login(client, "Alice")
+    duplicate = client.post("/api/auth/register", json={"username": "alice", "password": "another pass"})
+    assert duplicate.status_code == 409
+    response = client.post("/api/auth/login", json={"username": "ALICE", "password": "correct horse"})
+    assert response.status_code == 200
+
+
+def test_limiter_only_keeps_usernames_that_failed():
+    limiter = LoginLimiter(max_failures=5, window_seconds=900)
+    assert not limiter.is_blocked("someone")
+    assert limiter.failures == {}
+
+
+def test_pages_send_security_headers_but_api_docs_still_work(client):
+    page = client.get("/analyse").headers
+    assert "frame-ancestors 'none'" in page["content-security-policy"]
+    assert page["x-content-type-options"] == "nosniff"
+    assert "content-security-policy" not in client.get("/docs").headers
 
 
 def test_full_analysis_flow(client):

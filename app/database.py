@@ -72,7 +72,9 @@ class Database:
 
     def find_user(self, username):
         with self.connect() as conn:
-            return conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+            # Capital letters are ignored, so "Alice" and "alice" are the same account
+            return conn.execute("SELECT * FROM users WHERE username = ? COLLATE NOCASE",
+                                (username,)).fetchone()
 
     # Analyses
     def save_analysis(self, user_id, listing, verdict, model_version):
