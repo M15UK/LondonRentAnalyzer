@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your result | London Rental Market Analyzer</title>
-  <link rel="stylesheet" href="/static/styles.css?v=6">
+  <link rel="stylesheet" href="/static/styles.css?v=7">
+  <script src="/static/theme.js"></script>
 </head>
 <body>
   <header>
     <h1>London Rental Market Analyzer</h1>
-    <div><a href="/analyse">New analysis</a> &nbsp; <button class="secondary" onclick="logout()">Log out</button></div>
+    <div><a href="/analyse">New analysis</a> <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button> <button class="secondary" onclick="logout()">Log out</button></div>
   </header>
   <main>
     <div class="intro">
@@ -18,8 +19,15 @@
     </div>
     <section class="card" id="result" aria-live="polite"><p class="hint">Loading your result...</p></section>
     <div class="actions" id="result-actions" hidden>
-      <button type="button" id="save-pdf">Save as PDF</button>
-      <button type="button" class="secondary" id="send-email">Send by email</button>
+      <div class="share">
+        <button type="button" id="share-button" aria-haspopup="menu" aria-expanded="false" aria-controls="share-menu">Share</button>
+        <div class="share-menu" id="share-menu" role="menu" hidden>
+          <button type="button" role="menuitem" id="share-pdf">Save as PDF</button>
+          <button type="button" role="menuitem" id="share-email">Send by email</button>
+          <button type="button" role="menuitem" id="share-apps">Other apps</button>
+        </div>
+      </div>
+      <p class="hint" id="share-status" role="status"></p>
     </div>
     <section class="card" id="market" hidden></section>
     <section class="card">
@@ -32,7 +40,10 @@
     </section>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
   <script src="/static/api.js"></script>
+  <script src="/static/share.js"></script>
   <script>
     const VERDICT_CLASS = { "Under priced": "under", "Fairly priced": "fair", "Over priced": "over" };
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -82,33 +93,6 @@
       box.hidden = false;
     }
 
-    // Plain text summary for the email, so it reads well in any email app
-    function emailText(a) {
-      const i = a.input;
-      return [
-        `Listing: ${i.borough}, ${i.room_type}, ${plural(i.accommodates, "guest")}, ${plural(i.bedrooms, "bedroom")}`,
-        `Your price: ${pounds(a.current_price)} a night`,
-        `Market estimate: ${pounds(a.predicted_price)} a night`,
-        `Fair range: ${pounds(a.fair_low)} to ${pounds(a.fair_high)} a night`,
-        `Verdict: ${a.verdict}`,
-        "",
-        a.message,
-        "",
-        `Model: ${a.model_version}, analysed ${a.created_at.replace("T", " ")}`,
-        "This is a guide based on similar listings, not a guarantee.",
-      ].join("\n");
-    }
-
-    function showActions(a) {
-      document.getElementById("save-pdf").addEventListener("click", () => window.print());
-      document.getElementById("send-email").addEventListener("click", () => {
-        const subject = `London rent check: ${a.verdict}`;
-        // Opens the user's own email app; nothing is sent from our server
-        window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailText(a))}`;
-      });
-      document.getElementById("result-actions").hidden = false;
-    }
-
     async function load() {
       if (!requireLogin()) return;
       const id = new URLSearchParams(window.location.search).get("id");
@@ -120,7 +104,7 @@
       try {
         const analysis = await api(`/api/analyses/${id}`);
         renderResult(analysis);
-        showActions(analysis);
+        setupShare(analysis);
         renderMarket(analysis.input.borough).catch(() => {});
       } catch (error) {
         box.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;

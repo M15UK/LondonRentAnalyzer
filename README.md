@@ -3,6 +3,8 @@
 [![Tests](https://github.com/M15UK/LondonRentAnalyzer/actions/workflows/test.yml/badge.svg)](https://github.com/M15UK/LondonRentAnalyzer/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+**Live site: https://londonrentanalyzer.onrender.com**
+
 **A web app that tells you if a London short let is priced fairly.**
 
 You describe a listing in London, and a machine learning model trained on 57,863 real listings
@@ -19,7 +21,8 @@ over the market, and how sure it is. I built it as university coursework, using 
 * **Market view:** shows the median price per night in your borough.
 * **Market tracker:** checks for new London data once a day and keeps a price history for every borough.
 * **Your history:** every check is saved to your account, and only you can see it.
-* **Save or share:** save your result as a PDF or send it by email from your own email app.
+* **Save or share:** make a PDF of your result, then save it, email it or send it to other apps.
+* **Dark mode:** follows your device, or switch it with the button in the header.
 
 ## Results
 

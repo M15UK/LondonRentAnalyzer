@@ -16,6 +16,15 @@
   --error: #b42318;
   --shadow: 0 1px 2px rgba(16, 24, 48, 0.06), 0 12px 32px rgba(16, 24, 48, 0.08);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --input-bg: #fff;
+  --on-accent: #fff;
+  --selection: #cfdafa;
+  --under-tint: #e5f3eb;
+  --over-tint: #fcebe2;
+  --under-wash: #f0f8f3;
+  --fair-wash: #f2f5fe;
+  --over-wash: #fdf3ee;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -30,7 +39,7 @@ body {
   background: var(--bg);
   caret-color: var(--accent);
 }
-::selection { background: #cfdafa; color: var(--text); }
+::selection { background: var(--selection); color: var(--text); }
 h1, h2 { text-wrap: balance; }
 
 header {
@@ -57,7 +66,7 @@ header h1::before {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M10 21v-6h4v6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  background: #2f5bd3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M10 21v-6h4v6'/%3E%3C/svg%3E") center / 18px no-repeat;
 }
 header .who { color: var(--muted); font-size: 0.9rem; }
 
@@ -112,7 +121,7 @@ input, select {
   border-radius: 9px;
   font: inherit;
   font-size: 0.95rem;
-  background: #fff;
+  background: var(--input-bg);
   color: var(--text);
   transition: border-color 150ms ease;
 }
@@ -128,7 +137,7 @@ input:focus, select:focus, button:focus-visible, a:focus-visible, summary:focus-
 button {
   min-height: 44px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: 1px solid transparent;
   border-radius: 10px;
   padding: 10px 20px;
@@ -170,7 +179,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
 }
 .verdict.under {
   color: var(--under);
-  --tint: #e5f3eb;
+  --tint: var(--under-tint);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f8a4c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5'/%3E%3Cpath d='m5 12 7-7 7 7'/%3E%3C/svg%3E");
 }
 .verdict.fair {
@@ -180,13 +189,13 @@ button:disabled { opacity: 0.6; cursor: wait; }
 }
 .verdict.over {
   color: var(--over);
-  --tint: #fcebe2;
+  --tint: var(--over-tint);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2410c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E");
 }
 /* A soft wash of the verdict colour at the top of the result card */
-#result:has(.verdict.under) { background: linear-gradient(180deg, #f0f8f3, #fff 150px); }
-#result:has(.verdict.fair) { background: linear-gradient(180deg, #f2f5fe, #fff 150px); }
-#result:has(.verdict.over) { background: linear-gradient(180deg, #fdf3ee, #fff 150px); }
+#result:has(.verdict.under) { background: linear-gradient(180deg, var(--under-wash), var(--card) 150px); }
+#result:has(.verdict.fair) { background: linear-gradient(180deg, var(--fair-wash), var(--card) 150px); }
+#result:has(.verdict.over) { background: linear-gradient(180deg, var(--over-wash), var(--card) 150px); }
 
 .figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
 .figure { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
@@ -245,3 +254,73 @@ details .grid { margin-top: 10px; }
   .card { box-shadow: none; break-inside: avoid; }
   #result .verdict, #result .figures, #result .range { animation: none; }
 }
+
+/* Dark mode: same layout, darker colours. theme.js sets data-theme from the device or the switch */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e131d;
+  --card: #161c29;
+  --text: #e6eaf2;
+  --muted: #a2abbd;
+  --border: #283043;
+  --field-border: #6c7589;
+  --input-bg: #10151f;
+  --accent: #82a5ff;
+  --accent-dark: #a9c1ff;
+  --accent-soft: #1d2745;
+  --on-accent: #0e131d;
+  --under: #52c48d;
+  --fair: #82a5ff;
+  --over: #ff9466;
+  --warn-bg: #2a2313;
+  --warn-border: #7d6326;
+  --error: #ff8f85;
+  --selection: #2c3c6b;
+  --under-tint: rgba(82, 196, 141, 0.16);
+  --over-tint: rgba(255, 148, 102, 0.16);
+  --under-wash: rgba(82, 196, 141, 0.08);
+  --fair-wash: rgba(130, 165, 255, 0.08);
+  --over-wash: rgba(255, 148, 102, 0.08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+header > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+.share { position: relative; }
+.share-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1100;
+  min-width: 210px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  transform-origin: top left;
+  animation: menu-in 160ms var(--ease-out);
+}
+.share-menu[hidden] { display: none; }
+.share-menu button { min-height: 40px; padding: 8px 12px; text-align: left; font-weight: 500; color: var(--text); background: transparent; border-radius: 8px; }
+#share-status { margin: 0; align-self: center; }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.97); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover:not(:disabled), .share-menu button:hover:not(:disabled) { background: var(--accent-soft); }
+}
+@media (prefers-reduced-motion: reduce) { .share-menu { animation: none; } }
