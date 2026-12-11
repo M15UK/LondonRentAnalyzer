@@ -21,9 +21,6 @@
   --selection: #cfdafa;
   --under-tint: #e5f3eb;
   --over-tint: #fcebe2;
-  --under-wash: #f0f8f3;
-  --fair-wash: #f2f5fe;
-  --over-wash: #fdf3ee;
   color-scheme: light;
 }
 
@@ -60,7 +57,15 @@ header h1 {
   font-size: 1.15rem;
   letter-spacing: -0.01em;
 }
-header h1::before {
+header h1 .home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 10px;
+}
+header h1 .home::before {
   content: "";
   flex: none;
   width: 32px;
@@ -89,7 +94,7 @@ main { max-width: 920px; margin: 32px auto 56px; padding: 0 16px; }
 fieldset { border: 0; padding: 0; margin: 0 0 22px; }
 fieldset + fieldset { border-top: 1px solid var(--border); padding-top: 20px; }
 /* Floating the legend keeps it inside the fieldset, under the divider line */
-legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-weight: 700; font-size: 1rem; }
+legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-weight: 600; font-size: 1rem; }
 legend + * { clear: both; }
 
 /* The form is a sequence of five steps, so its sections are numbered */
@@ -153,7 +158,6 @@ button:disabled { opacity: 0.6; cursor: wait; }
 #listing-form #submit {
   padding: 12px 28px;
   font-size: 1rem;
-  box-shadow: 0 1px 2px rgba(31, 63, 153, 0.25), 0 8px 20px rgba(47, 91, 211, 0.22);
 }
 
 /* Hover effects only where there is a real mouse */
@@ -168,7 +172,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .hint { color: var(--muted); font-size: 0.85rem; text-wrap: pretty; }
 
 /* The verdict carries an icon as well as its colour: up for under priced, a tick for fair, down for over */
-.verdict { display: flex; align-items: center; gap: 12px; font-size: 2rem; font-weight: 700; margin: 4px 0 0; letter-spacing: -0.02em; line-height: 1.2; }
+.verdict { display: flex; align-items: center; gap: 12px; font-size: 2rem; font-weight: 600; margin: 4px 0 0; letter-spacing: -0.02em; line-height: 1.2; }
 .verdict::before {
   content: "";
   flex: none;
@@ -192,14 +196,15 @@ button:disabled { opacity: 0.6; cursor: wait; }
   --tint: var(--over-tint);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2410c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E");
 }
-/* A soft wash of the verdict colour at the top of the result card */
-#result:has(.verdict.under) { background: linear-gradient(180deg, var(--under-wash), var(--card) 150px); }
-#result:has(.verdict.fair) { background: linear-gradient(180deg, var(--fair-wash), var(--card) 150px); }
-#result:has(.verdict.over) { background: linear-gradient(180deg, var(--over-wash), var(--card) 150px); }
+/* Verdict dot in the history table, same colours as the result page */
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--muted); }
+.dot.under { background: var(--under); }
+.dot.fair { background: var(--fair); }
+.dot.over { background: var(--over); }
 
 .figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
 .figure { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-.figure .value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.figure .value { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .figure .label { color: var(--muted); font-size: 0.85rem; }
 
 .range { position: relative; height: 46px; margin: 30px 0 8px; }
@@ -278,9 +283,6 @@ details .grid { margin-top: 10px; }
   --selection: #2c3c6b;
   --under-tint: rgba(82, 196, 141, 0.16);
   --over-tint: rgba(255, 148, 102, 0.16);
-  --under-wash: rgba(82, 196, 141, 0.08);
-  --fair-wash: rgba(130, 165, 255, 0.08);
-  --over-wash: rgba(255, 148, 102, 0.08);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 

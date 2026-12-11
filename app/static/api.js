@@ -59,3 +59,6 @@ function escapeHtml(text) {
   div.textContent = String(text);
   return div.innerHTML;
 }
+
+// Verdict to colour class, used by the results page and the history table
+const VERDICT_CLASS = { "Under priced": "under", "Fairly priced": "fair", "Over priced": "over" };
