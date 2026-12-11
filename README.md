@@ -1,6 +1,6 @@
 # London Rental Market Analyzer
 
-[![Tests](https://github.com/M15UK/london-rent-analyzer/actions/workflows/test.yml/badge.svg)](https://github.com/M15UK/london-rent-analyzer/actions/workflows/test.yml)
+[![Tests](https://github.com/M15UK/LondonRentAnalyzer/actions/workflows/test.yml/badge.svg)](https://github.com/M15UK/LondonRentAnalyzer/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **A web app that tells you if a London short let is priced fairly.**

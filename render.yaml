@@ -1,7 +1,7 @@
 # Render deploys the app from this GitHub repo and redeploys on every push to main.
 services:
   - type: web
-    name: london-rent-analyzer
+    name: LondonRentAnalyzer
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
