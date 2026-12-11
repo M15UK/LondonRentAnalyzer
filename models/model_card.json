@@ -1,7 +1,7 @@
 {
-  "model_name": "Gradient Boosting",
-  "version": "1.0.0",
-  "trained_on": "2026-11-27",
+  "model_name": "Improved Gradient Boosting",
+  "version": "2.0.0",
+  "trained_on": "2026-12-11",
   "data_source": "Inside Airbnb London snapshot, 17 September 2026 (CC BY 4.0)",
   "target": "log(1 + nightly price in GBP)",
   "features": [
@@ -33,35 +33,39 @@
     "has_gym",
     "borough",
     "room_type",
-    "property_group"
+    "property_group",
+    "latitude",
+    "longitude"
   ],
   "settings": {
     "min_samples_leaf": 50,
     "max_leaf_nodes": 127,
-    "max_iter": 600,
+    "max_iter": 1500,
     "learning_rate": 0.03,
-    "l2_regularization": 1.0
+    "l2_regularization": 1.0,
+    "early_stopping": false,
+    "neighbours": 20
   },
   "cross_validation": {
-    "MAE \u00a3": 53.4168,
-    "MAE \u00a3 (std)": 0.7988,
-    "RMSE \u00a3": 97.5192,
-    "R\u00b2 (log)": 0.7922,
-    "R\u00b2 (log, std)": 0.0027,
-    "Train log RMSE": 0.2374,
-    "Validation log RMSE": 0.3214,
-    "Overfitting gap": 0.084
+    "Model": "Improved Gradient Boosting",
+    "MAE £": 52.303,
+    "R² (log)": 0.8,
+    "R² (log, std)": 0.003,
+    "Train log RMSE": 0.169,
+    "Validation log RMSE": 0.315,
+    "Overfitting gap": 0.146
   },
   "test_set": {
-    "MAE \u00a3": 53.4873,
-    "RMSE \u00a3": 96.9932,
-    "R\u00b2 (\u00a3)": 0.6865,
-    "R\u00b2 (log)": 0.7864,
-    "Median error %": 17.9659
+    "MAE £": 52.095,
+    "RMSE £": 94.259,
+    "R² (£)": 0.704,
+    "R² (log)": 0.795,
+    "Median error %": 17.476,
+    "Within 25% %": 65.4
   },
   "fair_band": {
-    "lower_factor": 0.8247,
-    "upper_factor": 1.1785,
+    "lower_factor": 0.828,
+    "upper_factor": 1.177,
     "method": "25th to 75th percentile of out of fold errors"
   },
   "price_range_gbp": [

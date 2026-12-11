@@ -5,7 +5,7 @@ public Inside Airbnb download page (CC BY 4.0), finds the latest London snapshot
 if it has not been recorded yet, stores each borough's median price. Run it once a
 day, for example with cron:
 
-    0 6 * * *  cd /path/to/london-rent-analyzer && .venv/bin/python scripts/update_market.py
+    0 6 * * *  cd /path/to/LondonRentAnalyzer && .venv/bin/python scripts/update_market.py
 
 To record a file you already have:  python scripts/update_market.py --file <listings.csv.gz> --date 2026-09-17
 """
@@ -30,7 +30,7 @@ DOWNLOAD_PAGE = "https://insideairbnb.com/get-the-data/"
 LONDON_LINK = re.compile(
     r"https://data\.insideairbnb\.com/united-kingdom/england/london/"
     r"(\d{4}-\d{2}-\d{2})/data/listings\.csv\.gz")
-USER_AGENT = "london-rent-analyzer (university coursework; one request per day)"
+USER_AGENT = "LondonRentAnalyzer (university coursework; one request per day)"
 TIMEOUT_SECONDS = 60
 
 
