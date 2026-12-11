@@ -73,7 +73,9 @@ def create_app(settings=None, model=None):
 
     def current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
         payload = decode_token(credentials.credentials, settings.secret_key) if credentials else None
-        if payload is None:
+        # A valid token is not enough: the account may be gone, for example after the database was reset
+        account = db.find_user(payload["name"]) if payload else None
+        if account is None or account["id"] != int(payload["sub"]):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please log in again",
                                 headers={"WWW-Authenticate": "Bearer"})
         return {"id": int(payload["sub"]), "username": payload["name"]}

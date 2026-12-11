@@ -77,6 +77,18 @@ def test_analysis_requires_login(client):
     assert client.get("/api/analyses", headers=bad_token).status_code == 401
 
 
+def test_old_token_after_the_database_is_wiped_asks_to_log_in_again(tmp_path, model):
+    # Render's free plan wipes the disk on each deploy, so an account can vanish while its token is still valid
+    def app_with_database(name):
+        settings = Settings(secret_key="test-secret-key-for-unit-tests-only-0123", token_minutes=5,
+                            database_path=tmp_path / name, model_dir=MODELS)
+        return TestClient(create_app(settings, model))
+
+    headers = login(app_with_database("before.db"))
+    after_wipe = app_with_database("after.db")
+    assert after_wipe.post("/api/analyses", json=LISTING, headers=headers).status_code == 401
+
+
 def test_register_rejects_duplicates_and_weak_passwords(client):
     login(client)
     duplicate = client.post("/api/auth/register",
