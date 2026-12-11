@@ -6,12 +6,13 @@
   <title>Analyse a listing | London Rental Market Analyzer</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
         integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/static/styles.css?v=6">
+  <link rel="stylesheet" href="/static/styles.css?v=8">
+  <script src="/static/theme.js"></script>
 </head>
 <body>
   <header>
-    <h1>London Rental Market Analyzer</h1>
-    <div><span class="who" id="who"></span> <button class="secondary" onclick="logout()">Log out</button></div>
+    <h1><a class="home" href="/analyse">London Rental Market Analyzer</a></h1>
+    <div><span class="who" id="who"></span> <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button> <button class="secondary" onclick="logout()">Log out</button></div>
   </header>
   <main>
     <div class="intro">
@@ -28,7 +29,7 @@
           <button type="button" class="secondary" id="find-postcode">Find</button>
         </div>
         <div id="map" class="map" role="region" aria-label="Map of London. Click to place your listing, or use the postcode box above."></div>
-        <p class="hint" id="map-status" role="status">Search a postcode or tap the map to place your listing.</p>
+        <p class="hint" id="map-status" role="status">Search a postcode or tap the map to place your listing</p>
         <div class="grid">
           <label>Borough <select name="borough" required></select></label>
         </div>
@@ -177,7 +178,7 @@
           <th>Estimate</th><th>Verdict</th></tr></thead><tbody>${items.map((a) => `
           <tr><td><a href="/result?id=${a.id}">${escapeHtml(a.created_at.slice(0, 16).replace("T", " "))}</a></td>
           <td>${escapeHtml(a.input.borough)}</td><td>${pounds(a.current_price)}</td>
-          <td>${pounds(a.predicted_price)}</td><td>${escapeHtml(a.verdict)}</td></tr>`).join("")}
+          <td>${pounds(a.predicted_price)}</td><td><span class="dot ${VERDICT_CLASS[a.verdict] || ""}" aria-hidden="true"></span>${escapeHtml(a.verdict)}</td></tr>`).join("")}
           </tbody></table>`;
       } catch (error) {
         box.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
