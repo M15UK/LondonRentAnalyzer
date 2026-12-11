@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from rent_analyzer.features import AMENITY_RULES, distance_to_centre_km
-from rent_analyzer.preprocess import ALL_FEATURES
+from rent_analyzer.neighbours import MODEL_COLUMNS
 from rent_analyzer.pricing import BandSettings, judge_price
 
 
@@ -78,8 +78,11 @@ class PriceModel:
             "host_is_superhost": int(listing["host_is_superhost"]),
             "has_reviews": int(listing["number_of_reviews"] > 0),
             **{f"has_{name}": int(name in ticked) for name in AMENITY_RULES},
+            # The improved model also uses the exact location, for the nearby prices
+            "latitude": lat,
+            "longitude": lon,
         }
-        frame = pd.DataFrame([row])[ALL_FEATURES]
+        frame = pd.DataFrame([row])[MODEL_COLUMNS]
         score_columns = ["review_scores_rating", "review_scores_location", "review_scores_value"]
         frame[score_columns] = frame[score_columns].astype(float)
         return frame

@@ -19,6 +19,7 @@ over the market, and how sure it is. I built it as university coursework, using 
 * **Market view:** shows the median price per night in your borough.
 * **Market tracker:** checks for new London data once a day and keeps a price history for every borough.
 * **Your history:** every check is saved to your account, and only you can see it.
+* **Save or share:** save your result as a PDF or send it by email from your own email app.
 
 ## Results
 
@@ -29,10 +30,12 @@ Each model was tuned and tested with five fold cross validation on 46,290 listin
 | Simple average (baseline) | £117.30 | 0.00 |
 | Ridge regression | £64.15 | 0.71 |
 | Random Forest | £55.12 | 0.78 |
-| **Gradient Boosting (used in the app)** | **£53.42** | **0.79** |
+| Gradient Boosting | £53.42 | 0.79 |
+| **Improved Gradient Boosting (used in the app)** | **£52.30** | **0.80** |
 
-On 11,573 listings the models never saw during training, Gradient Boosting was off by £53.49 a
-night on average, and its typical error was 18%.
+The improved model also knows the exact location and what the nearest similar listings charge.
+On 11,573 listings it never saw during training, it was off by £52.10 a night on average, and its
+typical error was 17.5%.
 
 ## How it works
 
@@ -41,7 +44,7 @@ night on average, and its typical error was 18%.
 2. I compared three models, tuned each one and kept the most accurate.
 3. When you check a listing, the app describes it in exactly the same way as the training data and
    asks the model for a price.
-4. Business rules turn that price into a verdict. A price from 17.5% below to 17.9% above the
+4. Business rules turn that price into a verdict. A price from 17.2% below to 17.7% above the
    estimate counts as fair, because that is the middle half of the model's own errors.
 
 Passwords are never stored as plain text, every request is checked before it reaches the model,
@@ -60,7 +63,7 @@ You need Python 3.12.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt     # installs the exact versions used
 uvicorn app.main:create_app --factory --port 8790    # then open http://localhost:8790
-pytest                              # runs the 61 tests
+pytest                              # runs the 63 tests
 python scripts/update_market.py     # the daily market tracker, for example from cron
 ```
 

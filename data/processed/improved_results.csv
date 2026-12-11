@@ -1,0 +1,4 @@
+Set,Model,MAE £,R² (log),"R² (log, std)",Train log RMSE,Validation log RMSE,Overfitting gap,RMSE £,R² (£),Median error %,Within 25% %
+Cross validation,Improved Gradient Boosting,52.303,0.8,0.003,0.169,0.315,0.146,,,,
+Test,Gradient Boosting (first model),53.487,0.786,,,,,96.993,0.686,17.966,63.8
+Test,Improved Gradient Boosting,52.095,0.795,,,,,94.259,0.704,17.476,65.4

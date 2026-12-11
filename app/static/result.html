@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your result | London Rental Market Analyzer</title>
-  <link rel="stylesheet" href="/static/styles.css?v=5">
+  <link rel="stylesheet" href="/static/styles.css?v=6">
 </head>
 <body>
   <header>
@@ -17,6 +17,10 @@
       <p>How your price compares with similar London listings.</p>
     </div>
     <section class="card" id="result" aria-live="polite"><p class="hint">Loading your result...</p></section>
+    <div class="actions" id="result-actions" hidden>
+      <button type="button" id="save-pdf">Save as PDF</button>
+      <button type="button" class="secondary" id="send-email">Send by email</button>
+    </div>
     <section class="card" id="market" hidden></section>
     <section class="card">
       <h2>About this estimate</h2>
@@ -78,6 +82,33 @@
       box.hidden = false;
     }
 
+    // Plain text summary for the email, so it reads well in any email app
+    function emailText(a) {
+      const i = a.input;
+      return [
+        `Listing: ${i.borough}, ${i.room_type}, ${plural(i.accommodates, "guest")}, ${plural(i.bedrooms, "bedroom")}`,
+        `Your price: ${pounds(a.current_price)} a night`,
+        `Market estimate: ${pounds(a.predicted_price)} a night`,
+        `Fair range: ${pounds(a.fair_low)} to ${pounds(a.fair_high)} a night`,
+        `Verdict: ${a.verdict}`,
+        "",
+        a.message,
+        "",
+        `Model: ${a.model_version}, analysed ${a.created_at.replace("T", " ")}`,
+        "This is a guide based on similar listings, not a guarantee.",
+      ].join("\n");
+    }
+
+    function showActions(a) {
+      document.getElementById("save-pdf").addEventListener("click", () => window.print());
+      document.getElementById("send-email").addEventListener("click", () => {
+        const subject = `London rent check: ${a.verdict}`;
+        // Opens the user's own email app; nothing is sent from our server
+        window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailText(a))}`;
+      });
+      document.getElementById("result-actions").hidden = false;
+    }
+
     async function load() {
       if (!requireLogin()) return;
       const id = new URLSearchParams(window.location.search).get("id");
@@ -89,6 +120,7 @@
       try {
         const analysis = await api(`/api/analyses/${id}`);
         renderResult(analysis);
+        showActions(analysis);
         renderMarket(analysis.input.borough).catch(() => {});
       } catch (error) {
         box.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;

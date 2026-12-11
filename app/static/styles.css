@@ -233,3 +233,15 @@ details .grid { margin-top: 10px; }
   .postcode-row { max-width: none; }
   .verdict { font-size: 1.6rem; }
 }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: -6px 0 22px; }
+
+/* Save as PDF prints a clean page: only the result, the market and the note */
+@media print {
+  body { background: #fff; }
+  header button, header a, .intro p, #result-actions { display: none; }
+  header { border: 0; padding: 0 0 8px; }
+  main { margin: 0; max-width: none; }
+  .card { box-shadow: none; break-inside: avoid; }
+  #result .verdict, #result .figures, #result .range { animation: none; }
+}

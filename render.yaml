@@ -1,0 +1,15 @@
+# Render deploys the app from this GitHub repo and redeploys on every push to main.
+services:
+  - type: web
+    name: london-rent-analyzer
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers lets the app see each visitor's real address behind Render's proxy
+    startCommand: uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: RENT_ANALYZER_SECRET
+        generateValue: true
