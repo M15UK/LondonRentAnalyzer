@@ -95,6 +95,7 @@ Then run the two notebooks in the `notebooks` folder in order.
 * Accuracy varies by area, from a typical error of 15.4% in Kingston upon Thames to 23.5% in Merton.
 * It is a guide based on similar listings, not financial advice.
 * The map and the postcode search need an internet connection.
+* The live site runs on Render's free plan, so its database is wiped when the server restarts, and you may need to create your account again.
 
 ## Credits
 
