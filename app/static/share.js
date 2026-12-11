@@ -68,7 +68,6 @@ function resultPdf(a, market) {
 function setupShare(a) {
   const button = document.getElementById("share-button");
   const menu = document.getElementById("share-menu");
-  const status = document.getElementById("share-status");
   let market = null;
   api(`/api/market/${encodeURIComponent(a.input.borough)}`).then((m) => { market = m; }).catch(() => {});
   const summary = `London rent check: ${a.verdict}. ${a.message}`;
@@ -97,20 +96,14 @@ function setupShare(a) {
     const file = new File([resultPdf(a, market).output("blob")], PDF_NAME, { type: "application/pdf" });
     // The device's share sheet attaches the real PDF to Mail, Messages, WhatsApp, AirDrop and others
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: "London rent check", text: summary })
-        .then(() => { status.textContent = ""; })
-        .catch((error) => {
-          if (error.name !== "AbortError") status.textContent = "Sharing did not work, so try Save as PDF.";
-        });
+      // A cancelled share sheet is not an error, so nothing is shown
+      navigator.share({ files: [file], title: "London rent check", text: summary }).catch(() => {});
       return;
     }
     resultPdf(a, market).save(PDF_NAME);
     if (viaEmail) {
-      status.textContent = "This browser cannot attach files, so the PDF was downloaded. Attach it to the email.";
       window.location.href = `mailto:?subject=${encodeURIComponent(`London rent check: ${a.verdict}`)}`
         + `&body=${encodeURIComponent(`${summary}\n\nThe full result is in the attached PDF.`)}`;
-    } else {
-      status.textContent = "This browser cannot share files, so the PDF was downloaded instead.";
     }
   }
 
@@ -120,7 +113,6 @@ function setupShare(a) {
     close();
     if (item.id === "share-pdf") {
       resultPdf(a, market).save(PDF_NAME);
-      status.textContent = "Saved as PDF.";
     } else {
       share(item.id === "share-email");
     }
